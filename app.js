@@ -1,5 +1,6 @@
-/* Lake Agassiz Regional Library — Interactive Concept Script
-   Lightweight vanilla JavaScript (no external dependencies) */
+/* Lake Agassiz Regional Library — Editorial Public Library Concept Script
+   Zero-dependency vanilla JS for unified header switcher, unified search,
+   staff picks shelf, Communico event filters, and 22-location finder + modal. */
 (function () {
   "use strict";
 
@@ -24,63 +25,102 @@
     { name: "Hendrum LINK Site", type: "link", county: "Norman", address: "308 Main St. E, Hendrum, MN 56550", phone: "218-861-6028", email: "hendrum@larl.org", url: "https://larl.org/locations/hendrum/", services: ["Curbside Delivery", "Wireless Printing (LINK Sites)", "Wireless Hotspots", "Chromebook Use"] },
     { name: "Lake Park LINK Site", type: "link", county: "Becker", address: "1005 1st St, Lake Park, MN 56554", phone: "218-238-5119", email: "lakepark@larl.org", url: "https://larl.org/locations/lakepark/", services: ["Public Computers", "Curbside Delivery", "Wireless Printing (LINK Sites)", "Wireless Hotspots"] },
     { name: "Rothsay LINK Site", type: "link", county: "Wilkin", address: "203 First Ave. SW, Rothsay, MN 56579", phone: "218-867-2637", email: "rothsay@larl.org", url: "https://larl.org/locations/rothsay/", services: ["Curbside Delivery", "Wireless Printing (LINK Sites)", "Wireless Hotspots", "Chromebook Use"] },
-    { name: "Twin Valley LINK Site", type: "link", county: "Norman", address: "107 2nd St SW, Twin Valley, MN 56584", phone: "218-584-8355", email: "twinvalley@larl.org", url: "https://larl.org/locations/twin-valley/", services: ["Curbside Delivery", "Wireless Printing (LINK Sites)", "Wireless Hotspots", "Chromebook Use"] },
+    { name: "Twin Valley LINK Site", type: "link", county: "Norman", address: "107 2nd St SW, Twin Valley, MN 56584", phone: "218-584-8355", email: "twinvalley@larl.org", url: "https://larl.org/locations/twin-valley/", services: ["Public Computers", "Curbside Delivery", "Wireless Printing (LINK Sites)", "Wireless Hotspots"] },
     { name: "Ulen LINK Site", type: "link", county: "Clay", address: "13 First Street NW, Ulen, MN 56585", phone: "218-596-8800", email: "ulen@larl.org", url: "https://larl.org/locations/ulen/", services: ["Curbside Delivery", "Wireless Printing (LINK Sites)", "Wireless Hotspots", "Chromebook Use"] }
   ];
 
   const SHELVES = {
     featured: [
-      { title: "Savoring the Seasons of the Northern Heartland", author: "Beth Dooley", formats: "Book · eBook", tag: "LARL Pick", color: "#1d5b5e" },
-      { title: "Days at the Morisaki Bookshop", author: "Satoshi Yagisawa", formats: "Book · eBook · eAudiobook", tag: "Fiction", color: "#7c4a1d" },
-      { title: "We Were the Lucky Ones", author: "Georgia Hunter", formats: "Book · eBook · eAudiobook", tag: "Historical", color: "#2d4a6e" },
-      { title: "Stay for a Spell", author: "Amy Coombe", formats: "Book · eBook", tag: "Staff Spotlight", color: "#5b3b6e" },
-      { title: "The Cold Dish (Walt Longmire)", author: "Craig Johnson", formats: "Book · eBook · eAudiobook", tag: "Mystery", color: "#3d5238" }
+      { title: "Savoring the Seasons of the Northern Heartland", author: "Beth Dooley", formats: "Book · eBook", tag: "LARL Pick", bg: "linear-gradient(155deg, #2D664E 0%, #1B3E2E 100%)" },
+      { title: "Days at the Morisaki Bookshop", author: "Satoshi Yagisawa", formats: "Book · eBook · Audio", tag: "Fiction", bg: "linear-gradient(155deg, #A34724 0%, #6F2B13 100%)" },
+      { title: "We Were the Lucky Ones", author: "Georgia Hunter", formats: "Book · eBook · Audio", tag: "Historical", bg: "linear-gradient(155deg, #1E4B7A 0%, #132E4D 100%)" },
+      { title: "Stay for a Spell", author: "Amy Coombe", formats: "Book · eBook", tag: "Staff Pick", bg: "linear-gradient(155deg, #5F3B6E 0%, #3C2247 100%)" },
+      { title: "The Cold Dish", author: "Craig Johnson", formats: "Book · eBook · Audio", tag: "Mystery", bg: "linear-gradient(155deg, #6B4F24 0%, #443114 100%)" }
     ],
     heartland: [
-      { title: "Savoring the Seasons of the Northern Heartland", author: "Beth Dooley", formats: "Book · eBook", tag: "Minnesota", color: "#1d5b5e" },
-      { title: "Ordinary Grace", author: "William Kent Krueger", formats: "Book · eBook · eAudiobook", tag: "MN Author", color: "#2c4c3b" },
-      { title: "The Birchbark House", author: "Louise Erdrich", formats: "Book · eBook · eAudiobook", tag: "Indigenous Lit", color: "#80431c" },
-      { title: "Braiding Sweetgrass", author: "Robin Wall Kimmerer", formats: "Book · eBook · eAudiobook", tag: "Nature", color: "#1b4d3e" },
-      { title: "This Tender Land", author: "William Kent Krueger", formats: "Book · eBook · eAudiobook", tag: "MN Fiction", color: "#34495e" }
+      { title: "Savoring the Seasons of the Northern Heartland", author: "Beth Dooley", formats: "Book · eBook", tag: "Minnesota", bg: "linear-gradient(155deg, #2D664E 0%, #1B3E2E 100%)" },
+      { title: "Ordinary Grace", author: "William Kent Krueger", formats: "Book · eBook · Audio", tag: "MN Author", bg: "linear-gradient(155deg, #1E4B7A 0%, #132E4D 100%)" },
+      { title: "The Birchbark House", author: "Louise Erdrich", formats: "Book · eBook · Audio", tag: "Indigenous Lit", bg: "linear-gradient(155deg, #9B411E 0%, #66270F 100%)" },
+      { title: "Braiding Sweetgrass", author: "Robin Wall Kimmerer", formats: "Book · eBook · Audio", tag: "Nature", bg: "linear-gradient(155deg, #355E3B 0%, #1F3B24 100%)" },
+      { title: "This Tender Land", author: "William Kent Krueger", formats: "Book · eBook · Audio", tag: "MN Fiction", bg: "linear-gradient(155deg, #4B5568 0%, #2A313D 100%)" }
     ],
     family: [
-      { title: "The Wild Robot", author: "Peter Brown", formats: "Book · eBook · eAudiobook", tag: "Kids", color: "#1e6068" },
-      { title: "Dog Man", author: "Dav Pilkey", formats: "Book · Graphic Novel", tag: "Graphic Novel", color: "#8a4b14" },
-      { title: "The Birchbark House", author: "Louise Erdrich", formats: "Book · eBook", tag: "Middle Grade", color: "#5c3d2e" },
-      { title: "Goodnight, Goodnight, Construction Site", author: "Sherri Duskey Rinker", formats: "Picture Book · Board Book", tag: "Storytime", color: "#2b4d70" },
-      { title: "Percy Jackson: The Lightning Thief", author: "Rick Riordan", formats: "Book · eBook · eAudiobook", tag: "Tweens", color: "#4a3b69" }
+      { title: "The Wild Robot", author: "Peter Brown", formats: "Book · eBook · Audio", tag: "Kids", bg: "linear-gradient(155deg, #1D5B66 0%, #123B42 100%)" },
+      { title: "Dog Man", author: "Dav Pilkey", formats: "Book · Graphic Novel", tag: "Graphic Novel", bg: "linear-gradient(155deg, #A34B16 0%, #6E300C 100%)" },
+      { title: "The Birchbark House", author: "Louise Erdrich", formats: "Book · eBook", tag: "Middle Grade", bg: "linear-gradient(155deg, #6E3F2B 0%, #472719 100%)" },
+      { title: "Goodnight, Goodnight, Construction Site", author: "Sherri Duskey Rinker", formats: "Picture Book · Board Book", tag: "Storytime", bg: "linear-gradient(155deg, #214B75 0%, #142F4A 100%)" },
+      { title: "Percy Jackson: The Lightning Thief", author: "Rick Riordan", formats: "Book · eBook · Audio", tag: "Tweens", bg: "linear-gradient(155deg, #4E3B6E 0%, #302247 100%)" }
     ]
   };
 
   const EVENTS = [
-    { title: "Preschool Storytime [Sample Communico Preview]", branch: "Moorhead", audience: "Kids & Families", date: "Tue · 10:30 AM", desc: "Stories, songs, and early literacy activities for preschoolers and caregivers in the children's area." },
-    { title: "One-on-One Libby & Device Tech Help [Sample Communico Preview]", branch: "Detroit Lakes", audience: "Tech Help", date: "Wed · 1:00 PM", desc: "Bring your phone, tablet, or e-reader for friendly help setting up Libby, eMagazines, or wireless printing." },
-    { title: "Northern Heartland Book Club [Sample Communico Preview]", branch: "Crookston", audience: "Adults", date: "Thu · 6:00 PM", desc: "Monthly community book discussion. Book Club Kits are available to reserve through the Aspen catalog." },
-    { title: "After-School Teen Makerspace [Sample Communico Preview]", branch: "Moorhead", audience: "Teens", date: "Thu · 4:00 PM", desc: "Drop-in creative workshop with crafts, board games, and study tables for grades 6–12." },
-    { title: "Family Storytime & Craft [Sample Communico Preview]", branch: "Ada", audience: "Kids & Families", date: "Fri · 10:00 AM", desc: "Read-aloud stories and a simple take-home craft for young readers and families." },
-    { title: "Coffee & Current Reads [Sample Communico Preview]", branch: "Barnesville", audience: "Adults", date: "Sat · 10:30 AM", desc: "Casual morning meetup to share recent favorites and discover new arrivals from LARL's collection." }
+    { title: "Preschool Storytime [Sample Communico Preview]", branch: "Moorhead", audience: "Kids & Families", day: "TUE", time: "10:30 AM", desc: "Stories, songs, and early literacy activities for preschoolers and caregivers in the children's room." },
+    { title: "One-on-One Libby & Device Tech Help [Sample Communico Preview]", branch: "Detroit Lakes", audience: "Tech Help", day: "WED", time: "1:00 PM", desc: "Bring your phone, tablet, or eReader for friendly 30-minute help downloading Libby eBooks and audiobooks." },
+    { title: "After-School Teen Makerspace [Sample Communico Preview]", branch: "Moorhead", audience: "Teens", day: "THU", time: "4:00 PM", desc: "Drop-in creative workshop with crafts, design challenges, and board games for grades 6–12." },
+    { title: "Northern Heartland Book Club [Sample Communico Preview]", branch: "Crookston", audience: "Adults", day: "THU", time: "6:00 PM", desc: "Monthly community book discussion exploring Upper Midwest authors. Print and audio copies available at the desk." },
+    { title: "Family Storytime & Craft [Sample Communico Preview]", branch: "Ada", audience: "Kids & Families", day: "FRI", time: "10:00 AM", desc: "Read-aloud stories and a simple take-home craft designed for young readers and families." },
+    { title: "Coffee & Current Reads [Sample Communico Preview]", branch: "Barnesville", audience: "Adults", day: "SAT", time: "10:30 AM", desc: "Casual Saturday morning meetup to swap reading recommendations and preview new arrivals." }
   ];
 
-  // Unified Header Context Switcher
+  const SITE_RESOURCES = [
+    { title: "Get a Free Library Card", meta: "Service · larl.org", href: "https://larl.org/get-a-library-card/", external: true },
+    { title: "Renew Your Library Card", meta: "Service · larl.org", href: "https://larl.org/renew-your-library-card/", external: true },
+    { title: "Student Cards (K–12 Access)", meta: "Service · larl.org", href: "https://larl.org/studentcard/", external: true },
+    { title: "Libby / OverDrive eBooks & Audiobooks", meta: "Digital Library · 24/7", href: "https://larl.overdrive.com/", external: true },
+    { title: "Ebooks Minnesota (No Waitlists)", meta: "Digital Library · Statewide", href: "https://ebooksmn.org/", external: true },
+    { title: "MNLINK Statewide Interlibrary Loan", meta: "Digital Library · Statewide", href: "https://mnlink.org/", external: true },
+    { title: "Meeting Room Policy & Reservations", meta: "Policy · larl.org", href: "https://larl.org/policies/meeting-room-policy/", external: true },
+    { title: "All Library Services (Printing, Curbside, Hotspots)", meta: "Services · larl.org", href: "https://larl.org/services/", external: true },
+    { title: "Board of Trustees & Governance", meta: "About · larl.org", href: "https://larl.org/trustees/", external: true }
+  ];
+
+  // 1. Unified Header Platform Switcher
+  const siteHeader = document.getElementById("site-header");
   const contextTabs = document.querySelectorAll(".context-tab");
   const contextStatus = document.getElementById("context-status");
-  const platformMessages = {
-    web: "Unified Header Preview: Viewing <strong>larl.org</strong> (Main Website)",
-    aspen: "Unified Header Preview: Same lightweight CSS header applied on <strong>catalog.larl.org</strong> (Aspen Catalog)",
-    communico: "Unified Header Preview: Same lightweight CSS header applied on <strong>larl.libnet.info</strong> (Communico Events)"
+  const contextBadge = document.getElementById("context-badge");
+  const navLinks = document.querySelectorAll(".main-nav a");
+
+  const platformConfig = {
+    web: {
+      badge: "WordPress",
+      html: "Unified Header Preview: Viewing <strong>larl.org</strong> (Main Website)",
+      activeNav: ""
+    },
+    aspen: {
+      badge: "Aspen Discovery",
+      html: "Unified Header Preview: Matching lightweight CSS header on <strong>catalog.larl.org</strong> (Aspen Catalog)",
+      activeNav: "catalog"
+    },
+    communico: {
+      badge: "Communico",
+      html: "Unified Header Preview: Matching lightweight CSS header on <strong>larl.libnet.info</strong> (Communico Events)",
+      activeNav: "events"
+    }
   };
+
   contextTabs.forEach(btn => {
     btn.addEventListener("click", () => {
       const p = btn.getAttribute("data-platform") || "web";
+      const cfg = platformConfig[p] || platformConfig.web;
       contextTabs.forEach(t => t.setAttribute("aria-pressed", String(t === btn)));
-      if (contextStatus) contextStatus.innerHTML = platformMessages[p] || platformMessages.web;
+      if (siteHeader) siteHeader.setAttribute("data-active-platform", p);
+      if (contextStatus) contextStatus.innerHTML = cfg.html;
+      if (contextBadge) {
+        contextBadge.textContent = cfg.badge;
+        contextBadge.setAttribute("data-platform", p);
+      }
+      navLinks.forEach(a => {
+        a.classList.toggle("nav-active", a.getAttribute("data-nav") === cfg.activeNav);
+      });
     });
   });
 
-  // Alert Banner Preview & Dismiss
+  // 2. Dismissible Alert Banner
   const alertBanner = document.getElementById("alert-banner");
   const previewAlertBtn = document.getElementById("preview-alert-btn");
   const dismissAlertBtn = document.getElementById("dismiss-alert-btn");
+
   if (previewAlertBtn && alertBanner) {
     previewAlertBtn.addEventListener("click", () => {
       const isHidden = alertBanner.hasAttribute("hidden");
@@ -93,6 +133,7 @@
       }
     });
   }
+
   if (dismissAlertBtn && alertBanner && previewAlertBtn) {
     dismissAlertBtn.addEventListener("click", () => {
       alertBanner.setAttribute("hidden", "");
@@ -101,7 +142,7 @@
     });
   }
 
-  // Mobile Nav Drawer
+  // 3. Mobile Nav Drawer
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const primaryNav = document.getElementById("primary-nav");
   if (mobileMenuBtn && primaryNav) {
@@ -118,7 +159,7 @@
     });
   }
 
-  // Unified Search Bar
+  // 4. Unified Search (Catalog / Website & Locations / Events)
   let searchMode = "catalog";
   const modeBtns = document.querySelectorAll(".search-mode-btn");
   const searchForm = document.getElementById("unified-search-form");
@@ -130,76 +171,79 @@
   const resultsList = document.getElementById("search-results-list");
   const clearSearchBtn = document.getElementById("clear-search-btn");
 
-  const modeConfig = {
+  const searchConfigs = {
     catalog: {
       action: "https://catalog.larl.org/Search/Results",
       param: "lookfor",
       placeholder: "Search books, audiobooks, DVDs, or authors in Aspen...",
       button: "Search Catalog",
-      helper: "Searches live in LARL's Aspen catalog (<code>catalog.larl.org</code>). Switch tabs to search Communico events or this site."
-    },
-    events: {
-      action: "https://larl.libnet.info/events",
-      param: "term",
-      placeholder: "Search storytimes, book clubs, or branch events...",
-      button: "Search Events",
-      helper: "Searches live in LARL's Communico event calendar (<code>larl.libnet.info</code>) and previews matching programs below."
+      helper: "Searches live in LARL's Aspen catalog (<code>catalog.larl.org</code>). Switch tabs for instant site search or Communico events."
     },
     website: {
       action: "#locations",
       param: "q",
-      placeholder: "Search 22 locations, Libby, State Park Passes, policies...",
-      button: "Search Website",
-      helper: "Instantly searches LARL locations, services, digital resources, and news on this page."
+      placeholder: "Search 22 branches, LINK sites, cards, printing, or policies...",
+      button: "Search Site",
+      helper: "Instant search across all 22 LARL locations, library services, and digital collections."
+    },
+    events: {
+      action: "https://larl.libnet.info/events",
+      param: "term",
+      placeholder: "Search storytimes, book clubs, tech help, or branches...",
+      button: "Search Events",
+      helper: "Previews matching events immediately and submits live queries to LARL's Communico calendar (<code>larl.libnet.info</code>)."
     }
   };
 
-  function setSearchMode(mode) {
-    searchMode = mode;
-    const cfg = modeConfig[mode];
-    modeBtns.forEach(b => b.setAttribute("aria-selected", String(b.getAttribute("data-mode") === mode)));
-    if (searchForm) searchForm.setAttribute("action", cfg.action);
-    if (searchInput) {
-      searchInput.setAttribute("name", cfg.param);
-      searchInput.setAttribute("placeholder", cfg.placeholder);
-    }
-    if (searchSubmit) searchSubmit.textContent = cfg.button;
-    if (searchHelper) searchHelper.innerHTML = cfg.helper;
-    if (resultsPanel) resultsPanel.setAttribute("hidden", "");
-  }
-
   modeBtns.forEach(btn => {
-    btn.addEventListener("click", () => setSearchMode(btn.getAttribute("data-mode") || "catalog"));
+    btn.addEventListener("click", () => {
+      searchMode = btn.getAttribute("data-mode") || "catalog";
+      const cfg = searchConfigs[searchMode];
+      modeBtns.forEach(b => b.setAttribute("aria-selected", String(b === btn)));
+      if (searchForm) searchForm.setAttribute("action", cfg.action);
+      if (searchInput) {
+        searchInput.setAttribute("name", cfg.param);
+        searchInput.setAttribute("placeholder", cfg.placeholder);
+      }
+      if (searchSubmit) searchSubmit.textContent = cfg.button;
+      if (searchHelper) searchHelper.innerHTML = cfg.helper;
+      if (searchMode === "catalog") {
+        if (resultsPanel) resultsPanel.setAttribute("hidden", "");
+      } else if (searchInput && searchInput.value.trim()) {
+        renderInstantResults(searchInput.value);
+      }
+    });
   });
 
-  const SITE_INDEX = [
-    ...LOCATIONS.map(l => ({ title: l.name, meta: l.county + " County · " + l.phone, href: l.url, external: true, keywords: l.address + " " + l.services.join(" ") })),
-    { title: "Libby by OverDrive (eBooks & Audiobooks)", meta: "Digital Library", href: "https://larl.overdrive.com/", external: true, keywords: "ebooks audiobooks magazines libby overdrive digital" },
-    { title: "Get a Free Library Card", meta: "7-County Eligibility", href: "https://larl.org/get-a-library-card/", external: true, keywords: "library card register apply free" },
-    { title: "MNLINK Interlibrary Loan", meta: "Statewide Borrowing", href: "https://mnlink.org/", external: true, keywords: "interlibrary loan mnlink borrow statewide" },
-    { title: "eLibrary MN Research Databases", meta: "Digital Library", href: "https://elibrarymn.org/", external: true, keywords: "research database homework encyclopedia" },
-    { title: "Meeting Room Policy", meta: "Library Services", href: "https://larl.org/policies/meeting-room-policy/", external: true, keywords: "meeting room reserve policy" },
-    { title: "Board of Trustees", meta: "About LARL", href: "https://larl.org/trustees/", external: true, keywords: "board trustees meetings agendas minutes" }
-  ];
-
-  function renderInstantResults(query) {
+  function renderInstantResults(rawQuery) {
     if (!resultsPanel || !resultsList || !resultsHeading) return;
-    const q = query.trim().toLowerCase();
-    if (!q) {
+    const query = rawQuery.trim();
+    if (!query) {
       resultsPanel.setAttribute("hidden", "");
       return;
     }
+    const q = query.toLowerCase();
     let items = [];
+
     if (searchMode === "website") {
-      items = SITE_INDEX.filter(item =>
-        (item.title + " " + item.meta + " " + item.keywords).toLowerCase().includes(q)
-      ).slice(0, 8);
+      const locMatches = LOCATIONS.filter(loc =>
+        (loc.name + " " + loc.county + " " + loc.address + " " + loc.services.join(" ")).toLowerCase().includes(q)
+      ).map(loc => ({
+        title: loc.name,
+        meta: (loc.type === "branch" ? "Branch Library" : "LINK Site") + " · " + loc.county + " County · " + loc.phone,
+        href: loc.url,
+        external: true
+      }));
+      const resMatches = SITE_RESOURCES.filter(r =>
+        (r.title + " " + r.meta).toLowerCase().includes(q)
+      );
+      items = locMatches.concat(resMatches).slice(0, 8);
     } else if (searchMode === "events") {
       items = EVENTS.filter(ev =>
         (ev.title + " " + ev.branch + " " + ev.audience + " " + ev.desc).toLowerCase().includes(q)
       ).map(ev => ({
         title: ev.title,
-        meta: ev.branch + " · " + ev.date,
+        meta: ev.branch + " · " + ev.day + " " + ev.time + " · " + ev.audience,
         href: "https://larl.libnet.info/events?term=" + encodeURIComponent(query),
         external: true
       }));
@@ -208,10 +252,10 @@
     resultsList.innerHTML = "";
     if (items.length === 0) {
       resultsHeading.textContent = searchMode === "events"
-        ? "No local preview matches — press Search Events for live Communico results"
-        : "No instant matches for \"" + query + "\"";
+        ? "No preview matches — press Search Events for live Communico results"
+        : 'No instant matches for "' + query + '"';
     } else {
-      resultsHeading.textContent = items.length + " match" + (items.length === 1 ? "" : "es") + " for \"" + query + "\"";
+      resultsHeading.textContent = items.length + " match" + (items.length === 1 ? "" : "es") + ' for "' + query + '"';
       items.forEach(item => {
         const li = document.createElement("li");
         li.className = "search-result-item";
@@ -239,7 +283,7 @@
   }
 
   if (searchForm && searchInput) {
-    searchForm.addEventListener("submit", (e) => {
+    searchForm.addEventListener("submit", e => {
       if (searchMode === "website") {
         e.preventDefault();
         renderInstantResults(searchInput.value);
@@ -251,7 +295,8 @@
       }
     });
   }
-  if (clearSearchBtn && searchInput && resultsPanel) {
+
+  if (clearSearchBtn && resultsPanel && searchInput) {
     clearSearchBtn.addEventListener("click", () => {
       searchInput.value = "";
       resultsPanel.setAttribute("hidden", "");
@@ -259,33 +304,74 @@
     });
   }
 
-  // Book Carousel
-  const carouselEl = document.getElementById("book-carousel");
-  const shelfTabs = document.querySelectorAll("[data-shelf]");
-  const prevBtn = document.getElementById("carousel-prev");
-  const nextBtn = document.getElementById("carousel-next");
+  // 5. Staff Picks & New Arrivals Book-Cover Shelf
+  const shelfEl = document.getElementById("book-shelf");
+  const shelfTabs = document.querySelectorAll(".shelf-tab");
+  const shelfPrev = document.getElementById("shelf-prev");
+  const shelfNext = document.getElementById("shelf-next");
 
   function renderShelf(shelfKey) {
-    if (!carouselEl) return;
+    if (!shelfEl) return;
     const books = SHELVES[shelfKey] || SHELVES.featured;
-    carouselEl.innerHTML = "";
-    books.forEach(b => {
+    shelfEl.innerHTML = "";
+    books.forEach(book => {
       const card = document.createElement("article");
       card.className = "book-card";
-      const aspenUrl = "https://catalog.larl.org/Search/Results?lookfor=" + encodeURIComponent(b.title);
-      card.innerHTML = `
-        <div>
-          <div class="book-cover" style="background:${b.color};">
-            <span class="book-cover-badge">${b.tag}</span>
-            <span class="book-cover-title">${b.title}</span>
-          </div>
-          <h3 class="book-title">${b.title}</h3>
-          <p class="book-author">by ${b.author}</p>
-          <div class="book-formats">${b.formats}</div>
-        </div>
-        <a class="btn btn-secondary btn-sm" href="${aspenUrl}" target="_blank" rel="noopener">Find in Aspen Catalog</a>
-      `;
-      carouselEl.appendChild(card);
+
+      const art = document.createElement("div");
+      art.className = "book-cover-art";
+      art.style.background = book.bg;
+      art.setAttribute("aria-hidden", "true");
+
+      const spine = document.createElement("div");
+      spine.className = "book-spine";
+
+      const face = document.createElement("div");
+      face.className = "book-face";
+
+      const tag = document.createElement("span");
+      tag.className = "book-tag";
+      tag.textContent = book.tag;
+
+      const cTitle = document.createElement("span");
+      cTitle.className = "book-cover-title";
+      cTitle.textContent = book.title;
+
+      const cAuthor = document.createElement("span");
+      cAuthor.className = "book-cover-author";
+      cAuthor.textContent = book.author;
+
+      face.appendChild(tag);
+      face.appendChild(cTitle);
+      face.appendChild(cAuthor);
+      art.appendChild(spine);
+      art.appendChild(face);
+
+      const h3 = document.createElement("h3");
+      h3.className = "book-meta-title";
+      h3.textContent = book.title;
+
+      const author = document.createElement("p");
+      author.className = "book-meta-author";
+      author.textContent = book.author;
+
+      const formats = document.createElement("p");
+      formats.className = "book-formats";
+      formats.textContent = book.formats;
+
+      const link = document.createElement("a");
+      link.className = "text-link";
+      link.href = "https://catalog.larl.org/Search/Results?lookfor=" + encodeURIComponent(book.title);
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "Check Aspen Availability →";
+
+      card.appendChild(art);
+      card.appendChild(h3);
+      card.appendChild(author);
+      card.appendChild(formats);
+      card.appendChild(link);
+      shelfEl.appendChild(card);
     });
   }
 
@@ -293,104 +379,155 @@
     tab.addEventListener("click", () => {
       shelfTabs.forEach(t => t.setAttribute("aria-selected", String(t === tab)));
       renderShelf(tab.getAttribute("data-shelf") || "featured");
+      if (shelfEl) shelfEl.scrollLeft = 0;
     });
   });
 
-  if (prevBtn && carouselEl) {
-    prevBtn.addEventListener("click", () => carouselEl.scrollBy({ left: -260, behavior: "smooth" }));
+  if (shelfPrev && shelfEl) {
+    shelfPrev.addEventListener("click", () => {
+      shelfEl.scrollBy({ left: -260, behavior: "smooth" });
+    });
   }
-  if (nextBtn && carouselEl) {
-    nextBtn.addEventListener("click", () => carouselEl.scrollBy({ left: 260, behavior: "smooth" }));
+  if (shelfNext && shelfEl) {
+    shelfNext.addEventListener("click", () => {
+      shelfEl.scrollBy({ left: 260, behavior: "smooth" });
+    });
   }
   renderShelf("featured");
 
-  // Events Filter
-  const eventsGrid = document.getElementById("events-grid");
-  const eventBranchSel = document.getElementById("event-branch-filter");
-  const eventAudSel = document.getElementById("event-audience-filter");
-  const resetEventsBtn = document.getElementById("reset-events-btn");
+  // 6. Communico Events Strip (Audience Chips + Branch Select)
+  const eventsListEl = document.getElementById("events-list");
+  const audienceChips = document.querySelectorAll("#event-audience-chips .filter-chip");
+  const eventBranchSelect = document.getElementById("event-branch-filter");
+  let activeAudience = "all";
+  let activeEventBranch = "all";
 
   function renderEvents() {
-    if (!eventsGrid) return;
-    const branch = eventBranchSel ? eventBranchSel.value : "all";
-    const aud = eventAudSel ? eventAudSel.value : "all";
-    const filtered = EVENTS.filter(ev =>
-      (branch === "all" || ev.branch === branch) &&
-      (aud === "all" || ev.audience === aud)
-    );
-    eventsGrid.innerHTML = "";
+    if (!eventsListEl) return;
+    const filtered = EVENTS.filter(ev => {
+      const okAudience = activeAudience === "all" || ev.audience === activeAudience;
+      const okBranch = activeEventBranch === "all" || ev.branch === activeEventBranch;
+      return okAudience && okBranch;
+    });
+
+    eventsListEl.innerHTML = "";
     if (filtered.length === 0) {
-      eventsGrid.innerHTML = '<p style="grid-column:1/-1;color:var(--ink-muted);">No sample preview events match that filter. Check the <a href="https://larl.libnet.info/events" target="_blank" rel="noopener">live Communico calendar</a> for the full schedule.</p>';
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = "No sample programs match those filters. <a href='https://larl.libnet.info/events' target='_blank' rel='noopener'>Browse the live Communico calendar →</a>";
+      eventsListEl.appendChild(empty);
       return;
     }
+
     filtered.forEach(ev => {
       const card = document.createElement("article");
-      card.className = "event-card";
-      card.innerHTML = `
-        <div class="event-top">
-          <span class="event-date-badge">${ev.date}</span>
-          <span class="tag">${ev.audience}</span>
-        </div>
-        <h3>${ev.title}</h3>
-        <p class="event-meta"><strong>${ev.branch} Public Library</strong></p>
-        <p class="event-desc">${ev.desc}</p>
-        <a class="card-link" href="https://larl.libnet.info/events?term=${encodeURIComponent(ev.branch)}" target="_blank" rel="noopener">View on Communico →</a>
-      `;
-      eventsGrid.appendChild(card);
+      card.className = "event-row-card";
+
+      const badge = document.createElement("div");
+      badge.className = "event-date-badge";
+      badge.innerHTML = "<span class='event-day'>" + ev.day + "</span><span class='event-time'>" + ev.time + "</span>";
+
+      const content = document.createElement("div");
+      const pills = document.createElement("div");
+      pills.className = "event-meta-pills";
+      pills.innerHTML = "<span class='event-pill branch'>" + ev.branch + " Branch</span><span class='event-pill'>" + ev.audience + "</span>";
+
+      const h3 = document.createElement("h3");
+      h3.textContent = ev.title;
+
+      const p = document.createElement("p");
+      p.textContent = ev.desc;
+
+      const link = document.createElement("a");
+      link.className = "text-link";
+      link.href = "https://larl.libnet.info/events?term=" + encodeURIComponent(ev.branch);
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = "View in Communico Calendar →";
+
+      content.appendChild(pills);
+      content.appendChild(h3);
+      content.appendChild(p);
+      content.appendChild(link);
+
+      card.appendChild(badge);
+      card.appendChild(content);
+      eventsListEl.appendChild(card);
     });
   }
 
-  if (eventBranchSel) eventBranchSel.addEventListener("change", renderEvents);
-  if (eventAudSel) eventAudSel.addEventListener("change", renderEvents);
-  if (resetEventsBtn) {
-    resetEventsBtn.addEventListener("click", () => {
-      if (eventBranchSel) eventBranchSel.value = "all";
-      if (eventAudSel) eventAudSel.value = "all";
+  audienceChips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      activeAudience = chip.getAttribute("data-audience") || "all";
+      audienceChips.forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+      renderEvents();
+    });
+  });
+
+  if (eventBranchSelect) {
+    eventBranchSelect.addEventListener("change", () => {
+      activeEventBranch = eventBranchSelect.value;
       renderEvents();
     });
   }
   renderEvents();
 
-  // Locations Finder + Accessible Modal
-  const locGrid = document.getElementById("locations-grid");
-  const locCount = document.getElementById("locations-count");
-  const locSearch = document.getElementById("loc-search");
-  const locType = document.getElementById("loc-type");
-  const locCounty = document.getElementById("loc-county");
-  const locService = document.getElementById("loc-service");
-  const resetLocBtn = document.getElementById("reset-loc-btn");
+  // 7. Interactive 7-County / 22-Location Finder + Accessible Modal
+  const locationsGrid = document.getElementById("locations-grid");
+  const locationsCount = document.getElementById("locations-count");
+  const countyChips = document.querySelectorAll("#county-chips .filter-chip");
+  const typeBtns = document.querySelectorAll(".type-btn");
+  const locSearchInput = document.getElementById("location-search");
+  const locServiceSelect = document.getElementById("location-service");
+
+  let activeCounty = "all";
+  let activeType = "all";
+  let activeService = "all";
+  let locQuery = "";
 
   const modalBackdrop = document.getElementById("location-modal");
-  const modalTitle = document.getElementById("modal-loc-title");
-  const modalBadge = document.getElementById("modal-loc-badge");
-  const modalBody = document.getElementById("modal-loc-body");
+  const modalDialog = modalBackdrop ? modalBackdrop.querySelector(".modal-dialog") : null;
   const modalCloseBtn = document.getElementById("modal-close-btn");
+  const modalTypeBadge = document.getElementById("modal-type-badge");
+  const modalTitle = document.getElementById("modal-title");
+  const modalCounty = document.getElementById("modal-county");
+  const modalAddress = document.getElementById("modal-address");
+  const modalContact = document.getElementById("modal-contact");
+  const modalServices = document.getElementById("modal-services");
+  const modalOfficialLink = document.getElementById("modal-official-link");
+  const modalMapLink = document.getElementById("modal-map-link");
   let lastFocusedEl = null;
 
-  function openLocationModal(loc, triggerEl) {
-    if (!modalBackdrop || !modalTitle || !modalBody || !modalBadge) return;
-    lastFocusedEl = triggerEl || document.activeElement;
-    modalTitle.textContent = loc.name;
-    modalBadge.textContent = loc.type === "branch" ? "Branch Library · " + loc.county + " County" : "LINK Site · " + loc.county + " County";
-    const mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(loc.address);
-    const chips = loc.services.map(s => '<span class="service-chip">' + s + '</span>').join("");
-    modalBody.innerHTML = `
-      <p><strong>Address:</strong> ${loc.address}</p>
-      <p><strong>Phone:</strong> <a href="tel:${loc.phone.replace(/[^0-9]/g, "")}">${loc.phone}</a></p>
-      <p><strong>Email:</strong> <a href="mailto:${loc.email}">${loc.email}</a></p>
-      <p style="margin-bottom:0.4rem;"><strong>Verified Services:</strong></p>
-      <div class="loc-services" style="margin-bottom:1.25rem;">${chips}</div>
-      <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
-        <a class="btn btn-primary btn-sm" href="${loc.url}" target="_blank" rel="noopener">Official Hours &amp; Page on larl.org</a>
-        <a class="btn btn-secondary btn-sm" href="${mapsUrl}" target="_blank" rel="noopener">Directions (Google Maps)</a>
-      </div>
-    `;
+  function openLocationModal(loc, triggerBtn) {
+    if (!modalBackdrop) return;
+    lastFocusedEl = triggerBtn || document.activeElement;
+    if (modalTypeBadge) {
+      modalTypeBadge.textContent = loc.type === "branch" ? "Branch Library" : "LINK Site";
+      modalTypeBadge.className = "loc-badge" + (loc.type === "link" ? " link-site" : "");
+    }
+    if (modalTitle) modalTitle.textContent = loc.name;
+    if (modalCounty) modalCounty.textContent = loc.county + " County · Lake Agassiz Regional Library";
+    if (modalAddress) modalAddress.textContent = "Address: " + loc.address;
+    if (modalContact) {
+      modalContact.innerHTML = "Phone: <a href='tel:" + loc.phone.replace(/[^0-9]/g, "") + "'>" + loc.phone + "</a> · Email: <a href='mailto:" + loc.email + "'>" + loc.email + "</a>";
+    }
+    if (modalServices) {
+      modalServices.innerHTML = "";
+      loc.services.forEach(s => {
+        const li = document.createElement("li");
+        li.textContent = s;
+        modalServices.appendChild(li);
+      });
+    }
+    if (modalOfficialLink) modalOfficialLink.href = loc.url;
+    if (modalMapLink) modalMapLink.href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(loc.name + " " + loc.address);
+
     modalBackdrop.removeAttribute("hidden");
     if (modalCloseBtn) modalCloseBtn.focus();
   }
 
   function closeLocationModal() {
-    if (!modalBackdrop) return;
+    if (!modalBackdrop || modalBackdrop.hasAttribute("hidden")) return;
     modalBackdrop.setAttribute("hidden", "");
     if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
       lastFocusedEl.focus();
@@ -399,76 +536,133 @@
 
   if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeLocationModal);
   if (modalBackdrop) {
-    modalBackdrop.addEventListener("click", (e) => {
+    modalBackdrop.addEventListener("click", e => {
       if (e.target === modalBackdrop) closeLocationModal();
     });
   }
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && modalBackdrop && !modalBackdrop.hasAttribute("hidden")) {
-      closeLocationModal();
-    }
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeLocationModal();
   });
 
   function renderLocations() {
-    if (!locGrid || !locCount) return;
-    const q = (locSearch ? locSearch.value : "").trim().toLowerCase();
-    const t = locType ? locType.value : "all";
-    const c = locCounty ? locCounty.value : "all";
-    const s = locService ? locService.value : "all";
-
+    if (!locationsGrid) return;
+    const q = locQuery.trim().toLowerCase();
     const filtered = LOCATIONS.filter(loc => {
-      if (t !== "all" && loc.type !== t) return false;
-      if (c !== "all" && loc.county !== c) return false;
-      if (s !== "all" && !loc.services.some(sv => sv.toLowerCase().includes(s.toLowerCase()))) return false;
-      if (q && !(loc.name + " " + loc.address + " " + loc.county + " " + loc.services.join(" ")).toLowerCase().includes(q)) return false;
-      return true;
+      const okCounty = activeCounty === "all" || loc.county === activeCounty;
+      const okType = activeType === "all" || loc.type === activeType;
+      const okService = activeService === "all" || loc.services.some(s => s.toLowerCase().includes(activeService.toLowerCase()));
+      const okQuery = !q || (loc.name + " " + loc.county + " " + loc.address + " " + loc.services.join(" ")).toLowerCase().includes(q);
+      return okCounty && okType && okService && okQuery;
     });
 
-    locCount.textContent = "Showing " + filtered.length + " of " + LOCATIONS.length + " locations";
-    locGrid.innerHTML = "";
+    if (locationsCount) {
+      const bCount = filtered.filter(l => l.type === "branch").length;
+      const lCount = filtered.filter(l => l.type === "link").length;
+      locationsCount.textContent = "Showing " + filtered.length + " of " + LOCATIONS.length + " locations (" + bCount + " branches, " + lCount + " LINK sites)";
+    }
+
+    locationsGrid.innerHTML = "";
     if (filtered.length === 0) {
-      locGrid.innerHTML = '<p style="grid-column:1/-1;color:var(--ink-muted);">No locations match your filters. Try clearing one or more filters.</p>';
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.style.gridColumn = "1 / -1";
+      empty.textContent = "No LARL locations match your current filters. Try selecting All 7 Counties or clearing your search.";
+      locationsGrid.appendChild(empty);
       return;
     }
 
     filtered.forEach(loc => {
       const card = document.createElement("article");
-      card.className = "loc-card";
-      const badgeClass = loc.type === "branch" ? "tag tag-teal" : "tag";
-      const badgeText = loc.type === "branch" ? "Branch" : "LINK Site";
-      const topServices = loc.services.slice(0, 4).map(sv => '<span class="service-chip">' + sv + '</span>').join("");
-      card.innerHTML = `
-        <div class="loc-card-head">
-          <h3>${loc.name}</h3>
-          <span class="${badgeClass}">${badgeText}</span>
-        </div>
-        <p class="loc-addr">${loc.address} (${loc.county} County)</p>
-        <p class="loc-phone"><a href="tel:${loc.phone.replace(/[^0-9]/g, "")}">${loc.phone}</a> · <a href="mailto:${loc.email}">${loc.email}</a></p>
-        <div class="loc-services">${topServices}</div>
-        <div class="loc-actions">
-          <button type="button" class="btn btn-secondary btn-sm details-btn">Details &amp; Services</button>
-          <a class="btn btn-ghost btn-sm" href="${loc.url}" target="_blank" rel="noopener">Hours →</a>
-        </div>
-      `;
-      const detailsBtn = card.querySelector(".details-btn");
-      if (detailsBtn) {
-        detailsBtn.addEventListener("click", () => openLocationModal(loc, detailsBtn));
+      card.className = "loc-card type-" + loc.type;
+
+      const top = document.createElement("div");
+      top.className = "loc-card-top";
+      top.innerHTML = "<span class='loc-badge" + (loc.type === "link" ? " link-site" : "") + "'>" + (loc.type === "branch" ? "Branch Library" : "LINK Site") + "</span><span class='loc-county'>" + loc.county + " County</span>";
+
+      const h3 = document.createElement("h3");
+      h3.textContent = loc.name;
+
+      const addr = document.createElement("p");
+      addr.className = "loc-address";
+      addr.textContent = loc.address;
+
+      const phone = document.createElement("p");
+      phone.className = "loc-phone";
+      phone.innerHTML = "<a href='tel:" + loc.phone.replace(/[^0-9]/g, "") + "'>" + loc.phone + "</a>";
+
+      const tags = document.createElement("div");
+      tags.className = "loc-tags";
+      loc.services.slice(0, 3).forEach(s => {
+        const span = document.createElement("span");
+        span.className = "loc-tag";
+        span.textContent = s;
+        tags.appendChild(span);
+      });
+      if (loc.services.length > 3) {
+        const more = document.createElement("span");
+        more.className = "loc-tag";
+        more.textContent = "+" + (loc.services.length - 3) + " more";
+        tags.appendChild(more);
       }
-      locGrid.appendChild(card);
+
+      const actions = document.createElement("div");
+      actions.className = "loc-actions";
+
+      const detailsBtn = document.createElement("button");
+      detailsBtn.type = "button";
+      detailsBtn.className = "loc-details-btn";
+      detailsBtn.textContent = "Details & Map";
+      detailsBtn.addEventListener("click", () => openLocationModal(loc, detailsBtn));
+
+      const pageLink = document.createElement("a");
+      pageLink.className = "text-link";
+      pageLink.href = loc.url;
+      pageLink.target = "_blank";
+      pageLink.rel = "noopener";
+      pageLink.textContent = "Branch Page →";
+
+      actions.appendChild(detailsBtn);
+      actions.appendChild(pageLink);
+
+      card.appendChild(top);
+      card.appendChild(h3);
+      card.appendChild(addr);
+      card.appendChild(phone);
+      card.appendChild(tags);
+      card.appendChild(actions);
+      locationsGrid.appendChild(card);
     });
   }
 
-  [locSearch, locType, locCounty, locService].forEach(el => {
-    if (el) el.addEventListener(el.tagName === "INPUT" ? "input" : "change", renderLocations);
+  countyChips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      activeCounty = chip.getAttribute("data-county") || "all";
+      countyChips.forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+      renderLocations();
+    });
   });
-  if (resetLocBtn) {
-    resetLocBtn.addEventListener("click", () => {
-      if (locSearch) locSearch.value = "";
-      if (locType) locType.value = "all";
-      if (locCounty) locCounty.value = "all";
-      if (locService) locService.value = "all";
+
+  typeBtns.forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeType = btn.getAttribute("data-type") || "all";
+      typeBtns.forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      renderLocations();
+    });
+  });
+
+  if (locSearchInput) {
+    locSearchInput.addEventListener("input", () => {
+      locQuery = locSearchInput.value;
       renderLocations();
     });
   }
+
+  if (locServiceSelect) {
+    locServiceSelect.addEventListener("change", () => {
+      activeService = locServiceSelect.value;
+      renderLocations();
+    });
+  }
+
   renderLocations();
 })();
