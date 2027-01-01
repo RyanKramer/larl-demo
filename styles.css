@@ -1597,3 +1597,44 @@ a:hover {
 @media (max-width: 640px) {
   .kids-grid, .kids-grid-4 { grid-template-columns: 1fr; }
 }
+
+/* Keep mobile header cleanly on one row at 320px and 390px */
+@media (max-width: 960px) {
+  .site-header .header-inner {
+    flex-wrap: nowrap !important;
+    gap: 0.5rem !important;
+    padding-top: 0.65rem !important;
+    padding-bottom: 0.65rem !important;
+  }
+  .site-header .brand-tag {
+    display: none !important;
+  }
+  .site-header .brand-name {
+    font-size: 0.92rem !important;
+    line-height: 1.15 !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .site-header .header-cta {
+    display: none !important;
+  }
+}
+
+.mobile-only-nav-item { display: none; }
+@media (max-width: 960px) {
+  .mobile-only-nav-item { display: block; margin-top: 0.35rem; }
+  .mobile-account-link {
+    width: 100%;
+    text-align: left;
+    border: 1px solid var(--cobalt);
+    background: var(--cobalt);
+    color: #FFFFFF;
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.85rem;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    font-family: inherit;
+  }
+}

@@ -396,6 +396,14 @@
     if (lastAccountTrigger && typeof lastAccountTrigger.focus === "function") lastAccountTrigger.focus();
   }
   if (openAccountBtn) openAccountBtn.addEventListener("click", () => openAccountModal(openAccountBtn));
+  const mobileAccountBtn = document.getElementById("mobile-account-btn");
+  if (mobileAccountBtn) mobileAccountBtn.addEventListener("click", () => {
+    if (mobileMenuBtn && primaryNav) {
+      mobileMenuBtn.setAttribute("aria-expanded", "false");
+      primaryNav.classList.remove("is-open");
+    }
+    openAccountModal(mobileAccountBtn);
+  });
   if (accountCloseBtn) accountCloseBtn.addEventListener("click", closeAccountModal);
   if (accountModal) accountModal.addEventListener("click", e => { if (e.target === accountModal) closeAccountModal(); });
 
