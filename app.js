@@ -1,6 +1,7 @@
 /* Lake Agassiz Regional Library — Editorial Public Library Concept Script
-   Zero-dependency vanilla JS for unified header switcher, unified search,
-   staff picks shelf, Communico event filters, and 22-location finder + modal. */
+   Zero-dependency vanilla JS for unified header switcher, unified catalog/site/events search,
+   staff picks & YA shelf, Communico events + sample RSVP, Kids & Teens hub,
+   22-location finder + hours + modal, and Sample Patron Account & Holds drawer. */
 (function () {
   "use strict";
 
@@ -29,6 +30,23 @@
     { name: "Ulen LINK Site", type: "link", county: "Clay", address: "13 First Street NW, Ulen, MN 56585", phone: "218-596-8800", email: "ulen@larl.org", url: "https://larl.org/locations/ulen/", services: ["Curbside Delivery", "Wireless Printing (LINK Sites)", "Wireless Hotspots", "Chromebook Use"] }
   ];
 
+  // Branches with updated hours beginning January 2, 2027 (verified via larl.org/news/)
+  const JAN2_UPDATED_HOURS = new Set([
+    "Breckenridge Public Library",
+    "Fertile Public Library",
+    "Fosston Public Library",
+    "Mahnomen Public Library",
+    "McIntosh Public Library"
+  ]);
+
+  function getSampleHours(loc) {
+    if (loc.name === "Moorhead Public Library") return "Mon–Thu 9am–8pm · Fri–Sat 9am–5pm (Sample — verify on larl.org)";
+    if (loc.name === "Detroit Lakes Public Library" || loc.name === "Crookston Public Library") return "Mon–Thu 9:30am–7pm · Fri–Sat 9:30am–5pm (Sample — verify on larl.org)";
+    if (JAN2_UPDATED_HOURS.has(loc.name)) return "Updated hours effective Jan 2, 2027 — check official page for new schedule";
+    if (loc.type === "link") return "Tue & Thu 1pm–6pm · Sat 9am–1pm (Sample LINK schedule — verify on larl.org)";
+    return "Mon–Fri 10am–5:30pm · Sat 10am–2pm (Sample — verify on larl.org)";
+  }
+
   const SHELVES = {
     featured: [
       { title: "Savoring the Seasons of the Northern Heartland", author: "Beth Dooley", formats: "Book · eBook", tag: "LARL Pick", bg: "linear-gradient(155deg, #2D664E 0%, #1B3E2E 100%)" },
@@ -53,13 +71,41 @@
     ]
   };
 
+  // Add verified LARL YA Staff Recommendations (from larl.org/teens/)
+  SHELVES.teens = [
+    { title: "When Devils Sing", author: "Xan Kaur", tag: "LARL YA Pick", formats: "Print · eBook", call: "Y KAU", avail: "Sample: 2 copies on shelf", bg: "linear-gradient(145deg, #2D1E3E 0%, #5B3766 100%)" },
+    { title: "Dark Rise", author: "C.S. Pacat", tag: "YA Fantasy", formats: "Print · eAudiobook", call: "Y PAC", avail: "Sample: 1 copy on shelf", bg: "linear-gradient(145deg, #1B2838 0%, #374F6B 100%)" },
+    { title: "Better Than the Movies", author: "Lynn Painter", tag: "YA Contemporary", formats: "Print · eBook · eAudiobook", call: "Y PAI", avail: "Sample: 3 copies on shelf", bg: "linear-gradient(145deg, #8F3015 0%, #C75D38 100%)" },
+    { title: "Loveless", author: "Alice Oseman", tag: "YA Staff Pick", formats: "Print · eBook", call: "Y OSE", avail: "Sample: 2 copies on shelf", bg: "linear-gradient(145deg, #1F4E5F 0%, #3B7A8C 100%)" },
+    { title: "A Time Traveler's History of Tomorrow", author: "Kendall Kulper", tag: "New YA", formats: "Print · Large Print", call: "Y KUL", avail: "Sample: On shelf at Breckenridge", bg: "linear-gradient(145deg, #2B4C3B 0%, #4A7A61 100%)" }
+  ];
+
+  // Unified catalog index for instant search previews (verified LARL titles + sample shelf status)
+  const CATALOG_INDEX = [
+    { title: "The Ministry of Time", author: "Kaliane Bradley", formats: ["Print", "eBook", "eAudiobook"], audience: "Adult", call: "FIC BRA", avail: "Sample: 2 copies available (Moorhead, Detroit Lakes)" },
+    { title: "Savoring the Seasons of the Northern Heartland", author: "Beth Dooley", formats: ["Print", "eBook"], audience: "Adult", call: "641.5977 DOO", avail: "Sample: 3 copies available (Moorhead, Crookston, Ada)" },
+    { title: "Days at the Morisaki Bookshop", author: "Satoshi Yagisawa", formats: ["Print", "eBook", "eAudiobook", "Large Print"], audience: "Adult", call: "FIC YAG", avail: "Sample: Available now at Moorhead & Libby" },
+    { title: "We Were the Lucky Ones", author: "Georgia Hunter", formats: ["Print", "eBook", "eAudiobook", "Large Print"], audience: "Adult", call: "FIC HUN", avail: "Sample: 1 copy on shelf · 3 holds" },
+    { title: "Stay for a Spell", author: "Amy Coombe", formats: ["Print", "eBook"], audience: "Adult", call: "FIC COO", avail: "Sample: Available on shelf at Barnesville" },
+    { title: "When Devils Sing", author: "Xan Kaur", formats: ["Print", "eBook"], audience: "Teen", call: "Y KAU", avail: "Sample: 2 copies available" },
+    { title: "Dark Rise", author: "C.S. Pacat", formats: ["Print", "eAudiobook"], audience: "Teen", call: "Y PAC", avail: "Sample: 1 copy available (Detroit Lakes)" },
+    { title: "Better Than the Movies", author: "Lynn Painter", formats: ["Print", "eBook", "eAudiobook"], audience: "Teen", call: "Y PAI", avail: "Sample: 3 copies available" },
+    { title: "Loveless", author: "Alice Oseman", formats: ["Print", "eBook"], audience: "Teen", call: "Y OSE", avail: "Sample: 2 copies available" },
+    { title: "Blast from the Past", author: "Geronimo Stilton", formats: ["Print"], audience: "Kids", call: "J STI", avail: "Sample: On shelf at Breckenridge & Fertile" },
+    { title: "Blood on the Plains (Bravelands)", author: "Erin Hunter", formats: ["Print", "eBook"], audience: "Kids", call: "J HUN", avail: "Sample: On shelf at Fertile & Libby" },
+    { title: "Through Each Tomorrow", author: "Gabrielle Meyer", formats: ["Print", "Large Print", "eBook"], audience: "Adult", call: "C MEY", avail: "Sample: On shelf at Fosston & Hawley" }
+  ];
+
+  // Real Jan 2027 LARL events (verified on larl.org) + clearly labeled Sample recurring programs
   const EVENTS = [
-    { title: "Preschool Storytime [Sample Communico Preview]", branch: "Moorhead", audience: "Kids & Families", day: "TUE", time: "10:30 AM", desc: "Stories, songs, and early literacy activities for preschoolers and caregivers in the children's room." },
-    { title: "One-on-One Libby & Device Tech Help [Sample Communico Preview]", branch: "Detroit Lakes", audience: "Tech Help", day: "WED", time: "1:00 PM", desc: "Bring your phone, tablet, or eReader for friendly 30-minute help downloading Libby eBooks and audiobooks." },
-    { title: "After-School Teen Makerspace [Sample Communico Preview]", branch: "Moorhead", audience: "Teens", day: "THU", time: "4:00 PM", desc: "Drop-in creative workshop with crafts, design challenges, and board games for grades 6–12." },
-    { title: "Northern Heartland Book Club [Sample Communico Preview]", branch: "Crookston", audience: "Adults", day: "THU", time: "6:00 PM", desc: "Monthly community book discussion exploring Upper Midwest authors. Print and audio copies available at the desk." },
-    { title: "Family Storytime & Craft [Sample Communico Preview]", branch: "Ada", audience: "Kids & Families", day: "FRI", time: "10:00 AM", desc: "Read-aloud stories and a simple take-home craft designed for young readers and families." },
-    { title: "Coffee & Current Reads [Sample Communico Preview]", branch: "Barnesville", audience: "Adults", day: "SAT", time: "10:30 AM", desc: "Casual Saturday morning meetup to swap reading recommendations and preview new arrivals." }
+    { id: "ev-book-blizzard", day: "Winter 2027", time: "All Month", branch: "All Locations", audience: "Adults", verified: true, title: "Book Blizzard: Adult Winter Reading Challenge", desc: "Keep your 2027 reading resolutions with Lake Agassiz Regional Library's annual winter reading challenge for adults across all 22 locations.", url: "https://larl.org/" },
+    { id: "ev-healthy-eating", day: "Mon, Jan 4", time: "Workshop", branch: "Moorhead", audience: "Adults", verified: true, title: "Healthy Eating on a Budget (Clay County Public Health)", desc: "Kick off a healthy 2027 with Clay County Public Health! Free workshop at the Moorhead Public Library on nutritious meals on a budget.", url: "https://larl.org/" },
+    { id: "ev-pressbooks", day: "Wed, Jan 6", time: "Workshop", branch: "Fertile", audience: "Tech Help", verified: true, title: "Intro to Pressbooks: Free Book Publishing Resource", desc: "Have an idea for a great book? Join the Fertile Public Library to learn about Pressbooks, a free library resource for formatting and publishing books.", url: "https://larl.org/" },
+    { id: "ev-goodreads", day: "Thu, Jan 7", time: "Workshop", branch: "Barnesville", audience: "Adults", verified: true, title: "Goodreads 101: Tackle Your TBR List", desc: "Organize your 'To-Be-Read' list, track 2027 reading goals, and discover new authors in this free workshop at the Barnesville Public Library.", url: "https://larl.org/" },
+    { id: "ev-storytime-dl", day: "Tue (Sample)", time: "10:30 AM", branch: "Detroit Lakes", audience: "Kids & Families", verified: false, title: "Preschool Storytime & Baby Bounce (Sample)", desc: "Songs, picture books, and early literacy activities for preschoolers and caregivers. Check Communico for exact weekly dates.", url: "https://larl.libnet.info/events?term=Detroit+Lakes" },
+    { id: "ev-teen-club", day: "Thu (Sample)", time: "3:45 PM", branch: "Crookston", audience: "Teens", verified: false, title: "Teen Book Talk & Makerspace Hangout (Sample)", desc: "Swap YA recommendations, try hands-on crafts, and grab snacks after school. Illustrative sample schedule.", url: "https://larl.libnet.info/events?term=Crookston" },
+    { id: "ev-tech-help", day: "Wed (Sample)", time: "2:00 PM", branch: "Breckenridge", audience: "Tech Help", verified: false, title: "One-on-One Libby & Device Help (Sample)", desc: "Bring your phone, tablet, or Kindle for patient one-on-one help downloading free eBooks and audiobooks.", url: "https://larl.libnet.info/events?term=Breckenridge" },
+    { id: "ev-storytime-ada", day: "Fri (Sample)", time: "10:00 AM", branch: "Ada", audience: "Kids & Families", verified: false, title: "1,000 Books Before Kindergarten Kickoff (Sample)", desc: "Pick up your free reading log, meet other families, and enjoy a cozy morning storytime.", url: "https://larl.libnet.info/events?term=Ada" }
   ];
 
   const SITE_RESOURCES = [
@@ -74,29 +120,45 @@
     { title: "Board of Trustees & Governance", meta: "About · larl.org", href: "https://larl.org/trustees/", external: true }
   ];
 
+  // === Sample Patron Account State (Clearly labeled as Sample) ===
+  const patronState = {
+    homeBranch: "Moorhead Public Library",
+    holds: [
+      { id: "h-1", title: "The Ministry of Time", author: "Kaliane Bradley", format: "Print · FIC BRA", pickup: "Moorhead Public Library", status: "Ready for Pickup (Sample)", paused: false },
+      { id: "h-2", title: "We Were the Lucky Ones", author: "Georgia Hunter", format: "Large Print · FIC HUN", pickup: "Moorhead Public Library", status: "#3 in Queue (Sample)", paused: false }
+    ],
+    checkouts: [
+      { id: "c-1", title: "Savoring the Seasons of the Northern Heartland", author: "Beth Dooley", due: "Jan 18, 2027 (Sample)", renewals: 0 },
+      { id: "c-2", title: "Days at the Morisaki Bookshop", author: "Satoshi Yagisawa", due: "Jan 22, 2027 (Sample)", renewals: 0 },
+      { id: "c-3", title: "Stay for a Spell", author: "Amy Coombe", due: "Jan 25, 2027 (Sample)", renewals: 1 }
+    ],
+    savedEvents: [
+      { id: "ev-healthy-eating", title: "Healthy Eating on a Budget (Clay County Public Health)", meta: "Mon, Jan 4 · Moorhead Public Library · 1 attendee (Sample)" }
+    ]
+  };
+
+  // Toast helper
+  const toastEl = document.getElementById("demo-toast");
+  let toastTimer = null;
+  function showToast(msg) {
+    if (!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.removeAttribute("hidden");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.setAttribute("hidden", ""), 3800);
+  }
+
   // 1. Unified Header Platform Switcher
-  const siteHeader = document.getElementById("site-header");
   const contextTabs = document.querySelectorAll(".context-tab");
+  const siteHeader = document.getElementById("site-header");
   const contextStatus = document.getElementById("context-status");
   const contextBadge = document.getElementById("context-badge");
   const navLinks = document.querySelectorAll(".main-nav a");
 
   const platformConfig = {
-    web: {
-      badge: "WordPress",
-      html: "Unified Header Preview: Viewing <strong>larl.org</strong> (Main Website)",
-      activeNav: ""
-    },
-    aspen: {
-      badge: "Aspen Discovery",
-      html: "Unified Header Preview: Matching lightweight CSS header on <strong>catalog.larl.org</strong> (Aspen Catalog)",
-      activeNav: "catalog"
-    },
-    communico: {
-      badge: "Communico",
-      html: "Unified Header Preview: Matching lightweight CSS header on <strong>larl.libnet.info</strong> (Communico Events)",
-      activeNav: "events"
-    }
+    web: { badge: "WordPress", html: "Unified Header Preview: Viewing <strong>larl.org</strong> (Main Website)", activeNav: "locations" },
+    aspen: { badge: "Aspen Catalog", html: "Unified Header Preview: Shared header CSS on <strong>catalog.larl.org</strong> (Aspen Discovery)", activeNav: "catalog" },
+    communico: { badge: "Communico", html: "Unified Header Preview: Shared header CSS on <strong>larl.libnet.info</strong> (Communico Events)", activeNav: "events" }
   };
 
   contextTabs.forEach(btn => {
@@ -110,9 +172,7 @@
         contextBadge.textContent = cfg.badge;
         contextBadge.setAttribute("data-platform", p);
       }
-      navLinks.forEach(a => {
-        a.classList.toggle("nav-active", a.getAttribute("data-nav") === cfg.activeNav);
-      });
+      navLinks.forEach(a => a.classList.toggle("nav-active", a.getAttribute("data-nav") === cfg.activeNav));
     });
   });
 
@@ -120,7 +180,6 @@
   const alertBanner = document.getElementById("alert-banner");
   const previewAlertBtn = document.getElementById("preview-alert-btn");
   const dismissAlertBtn = document.getElementById("dismiss-alert-btn");
-
   if (previewAlertBtn && alertBanner) {
     previewAlertBtn.addEventListener("click", () => {
       const isHidden = alertBanner.hasAttribute("hidden");
@@ -133,7 +192,6 @@
       }
     });
   }
-
   if (dismissAlertBtn && alertBanner && previewAlertBtn) {
     dismissAlertBtn.addEventListener("click", () => {
       alertBanner.setAttribute("hidden", "");
@@ -149,19 +207,227 @@
     mobileMenuBtn.addEventListener("click", () => {
       const expanded = mobileMenuBtn.getAttribute("aria-expanded") === "true";
       mobileMenuBtn.setAttribute("aria-expanded", String(!expanded));
-      primaryNav.classList.toggle("open", !expanded);
+      primaryNav.classList.toggle("is-open", !expanded);
     });
-    primaryNav.querySelectorAll("a").forEach(link => {
-      link.addEventListener("click", () => {
-        primaryNav.classList.remove("open");
+    primaryNav.querySelectorAll("a").forEach(a => {
+      a.addEventListener("click", () => {
         mobileMenuBtn.setAttribute("aria-expanded", "false");
+        primaryNav.classList.remove("is-open");
       });
     });
   }
 
-  // 4. Unified Search (Catalog / Website & Locations / Events)
+  // === Sample Account & Holds Logic ===
+  const headerHoldsCount = document.getElementById("header-holds-count");
+  const tabHoldsCount = document.getElementById("tab-holds-count");
+  const tabCheckoutsCount = document.getElementById("tab-checkouts-count");
+  const tabEventsCount = document.getElementById("tab-events-count");
+  const accountHomeBranchLabel = document.getElementById("account-home-branch-label");
+  const accountLiveMsg = document.getElementById("account-live-msg");
+  const holdsListEl = document.getElementById("account-holds-list");
+  const checkoutsListEl = document.getElementById("account-checkouts-list");
+  const savedEventsListEl = document.getElementById("account-events-list");
+  const accountBranchSelect = document.getElementById("account-branch-select");
+
+  if (accountBranchSelect) {
+    LOCATIONS.forEach(loc => {
+      const opt = document.createElement("option");
+      opt.value = loc.name;
+      opt.textContent = loc.name + " (" + loc.county + " Co.)";
+      if (loc.name === patronState.homeBranch) opt.selected = true;
+      accountBranchSelect.appendChild(opt);
+    });
+    accountBranchSelect.addEventListener("change", () => {
+      patronState.homeBranch = accountBranchSelect.value;
+      renderAccount();
+      announceAccount("Sample home pickup branch updated to " + patronState.homeBranch + ".");
+    });
+  }
+
+  function announceAccount(msg) {
+    if (accountLiveMsg) accountLiveMsg.textContent = msg;
+  }
+
+  function placeSampleHold(title, author, format, call) {
+    const exists = patronState.holds.some(h => h.title.toLowerCase() === title.toLowerCase());
+    if (exists) {
+      showToast('"' + title + '" is already in your Sample Holds.');
+      return;
+    }
+    patronState.holds.unshift({
+      id: "h-" + Date.now(),
+      title: title,
+      author: author || "LARL Collection",
+      format: (format || "Print") + (call ? " · " + call : ""),
+      pickup: patronState.homeBranch,
+      status: "In Transit / Requested (Sample)",
+      paused: false
+    });
+    renderAccount();
+    showToast('Sample hold placed for "' + title + '" at ' + patronState.homeBranch + '.');
+  }
+
+  function renderAccount() {
+    if (headerHoldsCount) headerHoldsCount.textContent = String(patronState.holds.length);
+    if (tabHoldsCount) tabHoldsCount.textContent = String(patronState.holds.length);
+    if (tabCheckoutsCount) tabCheckoutsCount.textContent = String(patronState.checkouts.length);
+    if (tabEventsCount) tabEventsCount.textContent = String(patronState.savedEvents.length);
+    if (accountHomeBranchLabel) accountHomeBranchLabel.textContent = "Home Branch: " + patronState.homeBranch;
+    if (accountBranchSelect) accountBranchSelect.value = patronState.homeBranch;
+
+    if (holdsListEl) {
+      holdsListEl.innerHTML = "";
+      if (patronState.holds.length === 0) {
+        holdsListEl.innerHTML = "<li class='account-item'><div class='account-item-info'><strong>No sample holds yet</strong><div class='account-item-meta'>Click 'Place Hold (Sample)' on any book in the catalog or shelf to test the hold queue.</div></div></li>";
+      } else {
+        patronState.holds.forEach(h => {
+          const li = document.createElement("li");
+          li.className = "account-item";
+          const info = document.createElement("div");
+          info.className = "account-item-info";
+          info.innerHTML = "<strong>" + h.title + "</strong><div class='account-item-meta'>" + h.author + " · " + h.format + " · Pickup: " + h.pickup + "</div><span class='account-item-status" + (h.paused ? " is-paused" : "") + "'>" + (h.paused ? "Hold Paused (Sample)" : h.status) + "</span>";
+          const actions = document.createElement("div");
+          actions.className = "account-item-actions";
+
+          const pauseBtn = document.createElement("button");
+          pauseBtn.type = "button";
+          pauseBtn.className = "btn-xs";
+          pauseBtn.textContent = h.paused ? "Resume Hold" : "Pause Hold";
+          pauseBtn.addEventListener("click", () => {
+            h.paused = !h.paused;
+            renderAccount();
+            announceAccount((h.paused ? "Paused" : "Resumed") + ' sample hold for "' + h.title + '".');
+          });
+
+          const cancelBtn = document.createElement("button");
+          cancelBtn.type = "button";
+          cancelBtn.className = "btn-xs btn-xs-danger";
+          cancelBtn.textContent = "Cancel Hold";
+          cancelBtn.addEventListener("click", () => {
+            patronState.holds = patronState.holds.filter(item => item.id !== h.id);
+            renderAccount();
+            announceAccount('Canceled sample hold for "' + h.title + '".');
+          });
+
+          actions.appendChild(pauseBtn);
+          actions.appendChild(cancelBtn);
+          li.appendChild(info);
+          li.appendChild(actions);
+          holdsListEl.appendChild(li);
+        });
+      }
+    }
+
+    if (checkoutsListEl) {
+      checkoutsListEl.innerHTML = "";
+      patronState.checkouts.forEach(c => {
+        const li = document.createElement("li");
+        li.className = "account-item";
+        const info = document.createElement("div");
+        info.className = "account-item-info";
+        info.innerHTML = "<strong>" + c.title + "</strong><div class='account-item-meta'>" + c.author + " · Due: " + c.due + " · Renewals used: " + c.renewals + "</div>";
+        const actions = document.createElement("div");
+        actions.className = "account-item-actions";
+        const renewBtn = document.createElement("button");
+        renewBtn.type = "button";
+        renewBtn.className = "btn-xs";
+        renewBtn.textContent = c.renewals >= 2 ? "Max Renewals (Sample)" : "Renew +21 Days (Sample)";
+        renewBtn.disabled = c.renewals >= 2;
+        renewBtn.addEventListener("click", () => {
+          c.renewals += 1;
+          c.due = "Feb " + (8 + c.renewals * 7) + ", 2027 (Renewed · Sample)";
+          renderAccount();
+          announceAccount('Renewed "' + c.title + '" (Sample).');
+        });
+        actions.appendChild(renewBtn);
+        li.appendChild(info);
+        li.appendChild(actions);
+        checkoutsListEl.appendChild(li);
+      });
+    }
+
+    if (savedEventsListEl) {
+      savedEventsListEl.innerHTML = "";
+      if (patronState.savedEvents.length === 0) {
+        savedEventsListEl.innerHTML = "<li class='account-item'><div class='account-item-info'><strong>No saved events yet</strong><div class='account-item-meta'>Use 'Register / RSVP (Sample)' on any program under This Week at LARL.</div></div></li>";
+      } else {
+        patronState.savedEvents.forEach(ev => {
+          const li = document.createElement("li");
+          li.className = "account-item";
+          const info = document.createElement("div");
+          info.className = "account-item-info";
+          info.innerHTML = "<strong>" + ev.title + "</strong><div class='account-item-meta'>" + ev.meta + "</div>";
+          const actions = document.createElement("div");
+          actions.className = "account-item-actions";
+          const remBtn = document.createElement("button");
+          remBtn.type = "button";
+          remBtn.className = "btn-xs btn-xs-danger";
+          remBtn.textContent = "Remove";
+          remBtn.addEventListener("click", () => {
+            patronState.savedEvents = patronState.savedEvents.filter(x => x.id !== ev.id);
+            renderAccount();
+            announceAccount('Removed "' + ev.title + '" from saved events.');
+          });
+          actions.appendChild(remBtn);
+          li.appendChild(info);
+          li.appendChild(actions);
+          savedEventsListEl.appendChild(li);
+        });
+      }
+    }
+  }
+
+  // Account Modal open/close & tabs
+  const accountModal = document.getElementById("account-modal");
+  const openAccountBtn = document.getElementById("open-account-btn");
+  const accountCloseBtn = document.getElementById("account-close-btn");
+  let lastAccountTrigger = null;
+
+  function openAccountModal(trigger) {
+    if (!accountModal) return;
+    lastAccountTrigger = trigger || document.activeElement;
+    renderAccount();
+    accountModal.removeAttribute("hidden");
+    if (accountCloseBtn) accountCloseBtn.focus();
+  }
+  function closeAccountModal() {
+    if (!accountModal || accountModal.hasAttribute("hidden")) return;
+    accountModal.setAttribute("hidden", "");
+    if (lastAccountTrigger && typeof lastAccountTrigger.focus === "function") lastAccountTrigger.focus();
+  }
+  if (openAccountBtn) openAccountBtn.addEventListener("click", () => openAccountModal(openAccountBtn));
+  if (accountCloseBtn) accountCloseBtn.addEventListener("click", closeAccountModal);
+  if (accountModal) accountModal.addEventListener("click", e => { if (e.target === accountModal) closeAccountModal(); });
+
+  const accountTabs = document.querySelectorAll(".account-tab");
+  accountTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      const target = tab.getAttribute("data-acct");
+      accountTabs.forEach(t => t.setAttribute("aria-selected", String(t === tab)));
+      document.querySelectorAll(".account-panel").forEach(panel => {
+        panel.hidden = panel.id !== "acct-panel-" + target;
+      });
+    });
+  });
+
+  // Delegate Place Hold buttons in Kids & Teens section
+  document.querySelectorAll(".hold-action-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      placeSampleHold(
+        btn.getAttribute("data-title") || "Library Item",
+        btn.getAttribute("data-author") || "",
+        btn.getAttribute("data-format") || "Print",
+        btn.getAttribute("data-call") || ""
+      );
+    });
+  });
+
+  // 4. Unified Search (Catalog + Format Chips / Website & Locations / Events)
   let searchMode = "catalog";
+  let activeFormat = "all";
   const modeBtns = document.querySelectorAll(".search-mode-btn");
+  const fmtChips = document.querySelectorAll(".fmt-chip");
+  const formatBar = document.getElementById("catalog-format-bar");
   const searchForm = document.getElementById("unified-search-form");
   const searchInput = document.getElementById("unified-search-input");
   const searchSubmit = document.getElementById("unified-search-submit");
@@ -175,9 +441,9 @@
     catalog: {
       action: "https://catalog.larl.org/Search/Results",
       param: "lookfor",
-      placeholder: "Search books, audiobooks, DVDs, or authors in Aspen...",
+      placeholder: "Search books, audiobooks, authors (e.g., Dooley, Ministry, Stilton)...",
       button: "Search Catalog",
-      helper: "Searches live in LARL's Aspen catalog (<code>catalog.larl.org</code>). Switch tabs for instant site search or Communico events."
+      helper: "Type for instant catalog matches &amp; Sample holds, or submit to search live in LARL's Aspen catalog (<code>catalog.larl.org</code>)."
     },
     website: {
       action: "#locations",
@@ -189,7 +455,7 @@
     events: {
       action: "https://larl.libnet.info/events",
       param: "term",
-      placeholder: "Search storytimes, book clubs, tech help, or branches...",
+      placeholder: "Search Book Blizzard, Pressbooks, Goodreads, storytimes, or branches...",
       button: "Search Events",
       helper: "Previews matching events immediately and submits live queries to LARL's Communico calendar (<code>larl.libnet.info</code>)."
     }
@@ -207,25 +473,47 @@
       }
       if (searchSubmit) searchSubmit.textContent = cfg.button;
       if (searchHelper) searchHelper.innerHTML = cfg.helper;
-      if (searchMode === "catalog") {
-        if (resultsPanel) resultsPanel.setAttribute("hidden", "");
-      } else if (searchInput && searchInput.value.trim()) {
+      if (formatBar) formatBar.hidden = searchMode !== "catalog";
+      if (searchInput && searchInput.value.trim()) {
         renderInstantResults(searchInput.value);
+      } else if (resultsPanel) {
+        resultsPanel.setAttribute("hidden", "");
       }
+    });
+  });
+
+  fmtChips.forEach(chip => {
+    chip.addEventListener("click", () => {
+      activeFormat = chip.getAttribute("data-format") || "all";
+      fmtChips.forEach(c => c.setAttribute("aria-pressed", String(c === chip)));
+      renderInstantResults((searchInput && searchInput.value.trim()) || (activeFormat === "all" ? "" : " "));
     });
   });
 
   function renderInstantResults(rawQuery) {
     if (!resultsPanel || !resultsList || !resultsHeading) return;
     const query = rawQuery.trim();
-    if (!query) {
+    if (!query && (searchMode !== "catalog" || activeFormat === "all")) {
       resultsPanel.setAttribute("hidden", "");
       return;
     }
     const q = query.toLowerCase();
     let items = [];
 
-    if (searchMode === "website") {
+    if (searchMode === "catalog") {
+      items = CATALOG_INDEX.filter(b => {
+        const okFmt = activeFormat === "all" || b.formats.includes(activeFormat);
+        const okQ = !q || (b.title + " " + b.author + " " + b.audience + " " + b.formats.join(" ") + " " + b.call).toLowerCase().includes(q);
+        return okFmt && okQ;
+      }).slice(0, 6).map(b => ({
+        title: b.title + " — " + b.author,
+        meta: b.formats.join(" · ") + " · " + b.call + " · " + b.avail,
+        href: "https://catalog.larl.org/Search/Results?lookfor=" + encodeURIComponent(b.title),
+        external: true,
+        canHold: true,
+        book: b
+      }));
+    } else if (searchMode === "website") {
       const locMatches = LOCATIONS.filter(loc =>
         (loc.name + " " + loc.county + " " + loc.address + " " + loc.services.join(" ")).toLowerCase().includes(q)
       ).map(loc => ({
@@ -244,18 +532,21 @@
       ).map(ev => ({
         title: ev.title,
         meta: ev.branch + " · " + ev.day + " " + ev.time + " · " + ev.audience,
-        href: "https://larl.libnet.info/events?term=" + encodeURIComponent(query),
+        href: ev.url || ("https://larl.libnet.info/events?term=" + encodeURIComponent(query)),
         external: true
       }));
     }
 
     resultsList.innerHTML = "";
     if (items.length === 0) {
-      resultsHeading.textContent = searchMode === "events"
+      resultsHeading.textContent = searchMode === "catalog"
+        ? 'No instant preview matches — press Search Catalog to query live Aspen for "' + query + '"'
+        : searchMode === "events"
         ? "No preview matches — press Search Events for live Communico results"
         : 'No instant matches for "' + query + '"';
     } else {
-      resultsHeading.textContent = items.length + " match" + (items.length === 1 ? "" : "es") + ' for "' + query + '"';
+      const label = query ? ' for "' + query + '"' : (" in " + activeFormat);
+      resultsHeading.textContent = items.length + " preview match" + (items.length === 1 ? "" : "es") + label;
       items.forEach(item => {
         const li = document.createElement("li");
         li.className = "search-result-item";
@@ -267,15 +558,35 @@
         meta.textContent = item.meta;
         left.appendChild(title);
         left.appendChild(meta);
+
+        const right = document.createElement("div");
+        right.style.display = "flex";
+        right.style.gap = "0.5rem";
+        right.style.alignItems = "center";
+        right.style.flexShrink = "0";
+
+        if (item.canHold && item.book) {
+          const holdBtn = document.createElement("button");
+          holdBtn.type = "button";
+          holdBtn.className = "hold-btn-inline";
+          holdBtn.textContent = "Hold (Sample)";
+          holdBtn.addEventListener("click", () => {
+            placeSampleHold(item.book.title, item.book.author, item.book.formats[0], item.book.call);
+          });
+          right.appendChild(holdBtn);
+        }
+
         const link = document.createElement("a");
         link.href = item.href;
-        link.textContent = "Open →";
+        link.textContent = "Aspen →";
+        if (!item.canHold) link.textContent = "Open →";
         if (item.external) {
           link.target = "_blank";
           link.rel = "noopener";
         }
+        right.appendChild(link);
         li.appendChild(left);
-        li.appendChild(link);
+        li.appendChild(right);
         resultsList.appendChild(li);
       });
     }
@@ -290,15 +601,15 @@
       }
     });
     searchInput.addEventListener("input", () => {
-      if (searchMode === "website" || searchMode === "events") {
-        renderInstantResults(searchInput.value);
-      }
+      renderInstantResults(searchInput.value);
     });
   }
 
   if (clearSearchBtn && resultsPanel && searchInput) {
     clearSearchBtn.addEventListener("click", () => {
       searchInput.value = "";
+      activeFormat = "all";
+      fmtChips.forEach(c => c.setAttribute("aria-pressed", String(c.getAttribute("data-format") === "all")));
       resultsPanel.setAttribute("hidden", "");
       searchInput.focus();
     });
@@ -359,18 +670,37 @@
       formats.className = "book-formats";
       formats.textContent = book.formats;
 
+      const avail = document.createElement("p");
+      avail.className = "book-avail-note";
+      avail.textContent = book.avail || "Sample: Available at LARL branches";
+
+      const actions = document.createElement("div");
+      actions.className = "book-card-actions";
+
+      const holdBtn = document.createElement("button");
+      holdBtn.type = "button";
+      holdBtn.className = "hold-btn-inline";
+      holdBtn.textContent = "Place Hold (Sample)";
+      holdBtn.addEventListener("click", () => {
+        placeSampleHold(book.title, book.author, book.formats, book.call || "");
+      });
+
       const link = document.createElement("a");
       link.className = "text-link";
       link.href = "https://catalog.larl.org/Search/Results?lookfor=" + encodeURIComponent(book.title);
       link.target = "_blank";
       link.rel = "noopener";
-      link.textContent = "Check Aspen Availability →";
+      link.textContent = "Aspen →";
+
+      actions.appendChild(holdBtn);
+      actions.appendChild(link);
 
       card.appendChild(art);
       card.appendChild(h3);
       card.appendChild(author);
       card.appendChild(formats);
-      card.appendChild(link);
+      card.appendChild(avail);
+      card.appendChild(actions);
       shelfEl.appendChild(card);
     });
   }
@@ -383,38 +713,126 @@
     });
   });
 
-  if (shelfPrev && shelfEl) {
-    shelfPrev.addEventListener("click", () => {
-      shelfEl.scrollBy({ left: -260, behavior: "smooth" });
-    });
-  }
-  if (shelfNext && shelfEl) {
-    shelfNext.addEventListener("click", () => {
-      shelfEl.scrollBy({ left: 260, behavior: "smooth" });
-    });
-  }
+  if (shelfPrev && shelfEl) shelfPrev.addEventListener("click", () => shelfEl.scrollBy({ left: -260, behavior: "smooth" }));
+  if (shelfNext && shelfEl) shelfNext.addEventListener("click", () => shelfEl.scrollBy({ left: 260, behavior: "smooth" }));
   renderShelf("featured");
 
-  // 6. Communico Events Strip (Audience Chips + Branch Select)
+  // 6. Communico Events Strip (Audience Chips + Branch Select + Keyword Search + Accessible RSVP Modal)
   const eventsListEl = document.getElementById("events-list");
   const audienceChips = document.querySelectorAll("#event-audience-chips .filter-chip");
   const eventBranchSelect = document.getElementById("event-branch-filter");
+  const eventSearchInput = document.getElementById("event-search-input");
   let activeAudience = "all";
   let activeEventBranch = "all";
+  let activeEventQuery = "";
+
+  // RSVP Modal
+  const rsvpModal = document.getElementById("rsvp-modal");
+  const rsvpCloseBtn = document.getElementById("rsvp-close-btn");
+  const rsvpTitle = document.getElementById("rsvp-modal-title");
+  const rsvpMeta = document.getElementById("rsvp-event-meta");
+  const rsvpOfficialLink = document.getElementById("rsvp-official-link");
+  const rsvpForm = document.getElementById("rsvp-form");
+  const rsvpName = document.getElementById("rsvp-name");
+  const rsvpEmail = document.getElementById("rsvp-email");
+  const rsvpSeats = document.getElementById("rsvp-seats");
+  const rsvpNameErr = document.getElementById("rsvp-name-err");
+  const rsvpEmailErr = document.getElementById("rsvp-email-err");
+  const rsvpSuccess = document.getElementById("rsvp-success");
+  let currentRsvpEvent = null;
+  let lastRsvpTrigger = null;
+
+  if (rsvpForm) rsvpForm.setAttribute("data-qb-bound", "1");
+
+  function openRsvpModal(ev, trigger) {
+    if (!rsvpModal) return;
+    currentRsvpEvent = ev;
+    lastRsvpTrigger = trigger || document.activeElement;
+    if (rsvpTitle) rsvpTitle.textContent = "Register: " + ev.title;
+    if (rsvpMeta) rsvpMeta.textContent = ev.day + " · " + ev.time + " · " + ev.branch + (ev.branch === "All Locations" ? "" : " Branch");
+    if (rsvpOfficialLink) rsvpOfficialLink.href = ev.url || "https://larl.libnet.info/events";
+    if (rsvpNameErr) { rsvpNameErr.hidden = true; rsvpNameErr.textContent = ""; }
+    if (rsvpEmailErr) { rsvpEmailErr.hidden = true; rsvpEmailErr.textContent = ""; }
+    if (rsvpName) rsvpName.removeAttribute("aria-invalid");
+    if (rsvpEmail) rsvpEmail.removeAttribute("aria-invalid");
+    if (rsvpSuccess) { rsvpSuccess.hidden = true; rsvpSuccess.textContent = ""; }
+    rsvpModal.removeAttribute("hidden");
+    if (rsvpName) rsvpName.focus();
+  }
+  function closeRsvpModal() {
+    if (!rsvpModal || rsvpModal.hasAttribute("hidden")) return;
+    rsvpModal.setAttribute("hidden", "");
+    if (lastRsvpTrigger && typeof lastRsvpTrigger.focus === "function") lastRsvpTrigger.focus();
+  }
+  if (rsvpCloseBtn) rsvpCloseBtn.addEventListener("click", closeRsvpModal);
+  if (rsvpModal) rsvpModal.addEventListener("click", e => { if (e.target === rsvpModal) closeRsvpModal(); });
+
+  if (rsvpForm) {
+    rsvpForm.addEventListener("submit", e => {
+      e.preventDefault();
+      let valid = true;
+      const nameVal = (rsvpName && rsvpName.value || "").trim();
+      const emailVal = (rsvpEmail && rsvpEmail.value || "").trim();
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal);
+
+      if (!nameVal) {
+        valid = false;
+        if (rsvpName) rsvpName.setAttribute("aria-invalid", "true");
+        if (rsvpNameErr) { rsvpNameErr.textContent = "Please enter your full name."; rsvpNameErr.hidden = false; }
+      } else {
+        if (rsvpName) rsvpName.removeAttribute("aria-invalid");
+        if (rsvpNameErr) { rsvpNameErr.hidden = true; rsvpNameErr.textContent = ""; }
+      }
+
+      if (!emailVal || !emailOk) {
+        valid = false;
+        if (rsvpEmail) rsvpEmail.setAttribute("aria-invalid", "true");
+        if (rsvpEmailErr) { rsvpEmailErr.textContent = "Please enter a valid email address (e.g., patron@example.com)."; rsvpEmailErr.hidden = false; }
+      } else {
+        if (rsvpEmail) rsvpEmail.removeAttribute("aria-invalid");
+        if (rsvpEmailErr) { rsvpEmailErr.hidden = true; rsvpEmailErr.textContent = ""; }
+      }
+
+      if (!valid) {
+        if (!nameVal && rsvpName) rsvpName.focus();
+        else if (rsvpEmail) rsvpEmail.focus();
+        return;
+      }
+
+      const seats = rsvpSeats ? rsvpSeats.value : "1";
+      if (currentRsvpEvent) {
+        if (!patronState.savedEvents.some(x => x.id === currentRsvpEvent.id)) {
+          patronState.savedEvents.unshift({
+            id: currentRsvpEvent.id,
+            title: currentRsvpEvent.title,
+            meta: currentRsvpEvent.day + " · " + currentRsvpEvent.branch + " · " + seats + " attendee(s) (Sample)"
+          });
+          renderAccount();
+        }
+      }
+      if (rsvpSuccess) {
+        rsvpSuccess.textContent = "Sample RSVP confirmed for " + nameVal + " (" + seats + " attendee" + (seats === "1" ? "" : "s") + "). Saved in My Account → Saved Events (Sample).";
+        rsvpSuccess.hidden = false;
+      }
+      showToast("Sample RSVP saved to My Account.");
+    });
+  }
 
   function renderEvents() {
     if (!eventsListEl) return;
+    const q = activeEventQuery.trim().toLowerCase();
     const filtered = EVENTS.filter(ev => {
       const okAudience = activeAudience === "all" || ev.audience === activeAudience;
       const okBranch = activeEventBranch === "all" || ev.branch === activeEventBranch;
-      return okAudience && okBranch;
+      const okQ = !q || (ev.title + " " + ev.branch + " " + ev.audience + " " + ev.desc).toLowerCase().includes(q);
+      return okAudience && okBranch && okQ;
     });
 
     eventsListEl.innerHTML = "";
     if (filtered.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.innerHTML = "No sample programs match those filters. <a href='https://larl.libnet.info/events' target='_blank' rel='noopener'>Browse the live Communico calendar →</a>";
+      empty.innerHTML = "No events match those filters. <a href='https://larl.libnet.info/events' target='_blank' rel='noopener'>Browse the live Communico calendar →</a>";
       eventsListEl.appendChild(empty);
       return;
     }
@@ -430,7 +848,10 @@
       const content = document.createElement("div");
       const pills = document.createElement("div");
       pills.className = "event-meta-pills";
-      pills.innerHTML = "<span class='event-pill branch'>" + ev.branch + " Branch</span><span class='event-pill'>" + ev.audience + "</span>";
+      const tagHtml = ev.verified
+        ? "<span class='event-badge-verified'>Verified on larl.org</span>"
+        : "<span class='event-badge-sample'>Sample schedule</span>";
+      pills.innerHTML = "<span class='event-pill branch'>" + ev.branch + (ev.branch === "All Locations" ? "" : " Branch") + "</span><span class='event-pill'>" + ev.audience + "</span>" + tagHtml;
 
       const h3 = document.createElement("h3");
       h3.textContent = ev.title;
@@ -438,17 +859,29 @@
       const p = document.createElement("p");
       p.textContent = ev.desc;
 
+      const actions = document.createElement("div");
+      actions.className = "event-card-actions";
+
+      const rsvpBtn = document.createElement("button");
+      rsvpBtn.type = "button";
+      rsvpBtn.className = "hold-btn-inline";
+      rsvpBtn.textContent = "Register / RSVP (Sample)";
+      rsvpBtn.addEventListener("click", () => openRsvpModal(ev, rsvpBtn));
+
       const link = document.createElement("a");
       link.className = "text-link";
-      link.href = "https://larl.libnet.info/events?term=" + encodeURIComponent(ev.branch);
+      link.href = ev.url || ("https://larl.libnet.info/events?term=" + encodeURIComponent(ev.branch));
       link.target = "_blank";
       link.rel = "noopener";
-      link.textContent = "View in Communico Calendar →";
+      link.textContent = "Details on LARL →";
+
+      actions.appendChild(rsvpBtn);
+      actions.appendChild(link);
 
       content.appendChild(pills);
       content.appendChild(h3);
       content.appendChild(p);
-      content.appendChild(link);
+      content.appendChild(actions);
 
       card.appendChild(badge);
       card.appendChild(content);
@@ -463,16 +896,33 @@
       renderEvents();
     });
   });
-
   if (eventBranchSelect) {
     eventBranchSelect.addEventListener("change", () => {
       activeEventBranch = eventBranchSelect.value;
       renderEvents();
     });
   }
+  if (eventSearchInput) {
+    eventSearchInput.addEventListener("input", () => {
+      activeEventQuery = eventSearchInput.value;
+      renderEvents();
+    });
+  }
   renderEvents();
 
-  // 7. Interactive 7-County / 22-Location Finder + Accessible Modal
+  // Kids & Teens Tabs
+  const ktTabs = document.querySelectorAll(".kids-tab");
+  ktTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      const target = tab.getAttribute("data-kt");
+      ktTabs.forEach(t => t.setAttribute("aria-selected", String(t === tab)));
+      document.querySelectorAll(".kids-panel").forEach(p => {
+        p.hidden = p.id !== "kt-panel-" + target;
+      });
+    });
+  });
+
+  // 7. Interactive 7-County / 22-Location Finder + Hours + Accessible Modal
   const locationsGrid = document.getElementById("locations-grid");
   const locationsCount = document.getElementById("locations-count");
   const countyChips = document.querySelectorAll("#county-chips .filter-chip");
@@ -486,20 +936,23 @@
   let locQuery = "";
 
   const modalBackdrop = document.getElementById("location-modal");
-  const modalDialog = modalBackdrop ? modalBackdrop.querySelector(".modal-dialog") : null;
   const modalCloseBtn = document.getElementById("modal-close-btn");
   const modalTypeBadge = document.getElementById("modal-type-badge");
   const modalTitle = document.getElementById("modal-title");
   const modalCounty = document.getElementById("modal-county");
   const modalAddress = document.getElementById("modal-address");
   const modalContact = document.getElementById("modal-contact");
+  const modalHoursBox = document.getElementById("modal-hours-box");
   const modalServices = document.getElementById("modal-services");
   const modalOfficialLink = document.getElementById("modal-official-link");
   const modalMapLink = document.getElementById("modal-map-link");
+  const modalHomeBranchBtn = document.getElementById("modal-home-branch-btn");
   let lastFocusedEl = null;
+  let activeModalLoc = null;
 
   function openLocationModal(loc, triggerBtn) {
     if (!modalBackdrop) return;
+    activeModalLoc = loc;
     lastFocusedEl = triggerBtn || document.activeElement;
     if (modalTypeBadge) {
       modalTypeBadge.textContent = loc.type === "branch" ? "Branch Library" : "LINK Site";
@@ -510,6 +963,10 @@
     if (modalAddress) modalAddress.textContent = "Address: " + loc.address;
     if (modalContact) {
       modalContact.innerHTML = "Phone: <a href='tel:" + loc.phone.replace(/[^0-9]/g, "") + "'>" + loc.phone + "</a> · Email: <a href='mailto:" + loc.email + "'>" + loc.email + "</a>";
+    }
+    if (modalHoursBox) {
+      const updated = JAN2_UPDATED_HOURS.has(loc.name);
+      modalHoursBox.innerHTML = "<strong>Hours:</strong> " + getSampleHours(loc) + (updated ? " <span class='loc-hours-badge'>Jan 2, 2027 Update</span>" : "");
     }
     if (modalServices) {
       modalServices.innerHTML = "";
@@ -529,19 +986,27 @@
   function closeLocationModal() {
     if (!modalBackdrop || modalBackdrop.hasAttribute("hidden")) return;
     modalBackdrop.setAttribute("hidden", "");
-    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") {
-      lastFocusedEl.focus();
-    }
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function") lastFocusedEl.focus();
+  }
+
+  if (modalHomeBranchBtn) {
+    modalHomeBranchBtn.addEventListener("click", () => {
+      if (!activeModalLoc) return;
+      patronState.homeBranch = activeModalLoc.name;
+      renderAccount();
+      showToast("Sample Home Branch set to " + activeModalLoc.name + ".");
+    });
   }
 
   if (modalCloseBtn) modalCloseBtn.addEventListener("click", closeLocationModal);
-  if (modalBackdrop) {
-    modalBackdrop.addEventListener("click", e => {
-      if (e.target === modalBackdrop) closeLocationModal();
-    });
-  }
+  if (modalBackdrop) modalBackdrop.addEventListener("click", e => { if (e.target === modalBackdrop) closeLocationModal(); });
+
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") closeLocationModal();
+    if (e.key === "Escape") {
+      closeLocationModal();
+      closeAccountModal();
+      closeRsvpModal();
+    }
   });
 
   function renderLocations() {
@@ -590,44 +1055,49 @@
       phone.className = "loc-phone";
       phone.innerHTML = "<a href='tel:" + loc.phone.replace(/[^0-9]/g, "") + "'>" + loc.phone + "</a>";
 
+      const hours = document.createElement("p");
+      hours.className = "loc-hours-line";
+      hours.innerHTML = getSampleHours(loc) + (JAN2_UPDATED_HOURS.has(loc.name) ? "<span class='loc-hours-badge'>New Jan 2 Hours</span>" : "");
+
       const tags = document.createElement("div");
-      tags.className = "loc-tags";
+      tags.className = "loc-service-tags";
       loc.services.slice(0, 3).forEach(s => {
-        const span = document.createElement("span");
-        span.className = "loc-tag";
-        span.textContent = s;
-        tags.appendChild(span);
+        const sp = document.createElement("span");
+        sp.className = "loc-service-tag";
+        sp.textContent = s;
+        tags.appendChild(sp);
       });
       if (loc.services.length > 3) {
         const more = document.createElement("span");
-        more.className = "loc-tag";
+        more.className = "loc-service-tag";
         more.textContent = "+" + (loc.services.length - 3) + " more";
         tags.appendChild(more);
       }
 
       const actions = document.createElement("div");
-      actions.className = "loc-actions";
+      actions.className = "loc-card-actions";
 
       const detailsBtn = document.createElement("button");
       detailsBtn.type = "button";
       detailsBtn.className = "loc-details-btn";
-      detailsBtn.textContent = "Details & Map";
+      detailsBtn.textContent = "Hours & Services";
       detailsBtn.addEventListener("click", () => openLocationModal(loc, detailsBtn));
 
-      const pageLink = document.createElement("a");
-      pageLink.className = "text-link";
-      pageLink.href = loc.url;
-      pageLink.target = "_blank";
-      pageLink.rel = "noopener";
-      pageLink.textContent = "Branch Page →";
+      const ext = document.createElement("a");
+      ext.className = "text-link";
+      ext.href = loc.url;
+      ext.target = "_blank";
+      ext.rel = "noopener";
+      ext.textContent = "Official Page →";
 
       actions.appendChild(detailsBtn);
-      actions.appendChild(pageLink);
+      actions.appendChild(ext);
 
       card.appendChild(top);
       card.appendChild(h3);
       card.appendChild(addr);
       card.appendChild(phone);
+      card.appendChild(hours);
       card.appendChild(tags);
       card.appendChild(actions);
       locationsGrid.appendChild(card);
@@ -650,79 +1120,27 @@
     });
   });
 
-  if (locSearchInput) {
-    locSearchInput.addEventListener("input", () => {
-      locQuery = locSearchInput.value;
-      renderLocations();
-    });
-  }
+  if (locSearchInput) locSearchInput.addEventListener("input", () => { locQuery = locSearchInput.value; renderLocations(); });
+  if (locServiceSelect) locServiceSelect.addEventListener("change", () => { activeService = locServiceSelect.value; renderLocations(); });
 
-  if (locServiceSelect) {
-    locServiceSelect.addEventListener("change", () => {
-      activeService = locServiceSelect.value;
-      renderLocations();
-    });
-  }
-
+  renderAccount();
   renderLocations();
 })();
 
-
-// --- Quality-bar polish: keyboard tabs, accessible form validation, dialog focus trap ---
+// --- Quality-bar polish: per-tablist keyboard navigation + dialog focus trap ---
 (function initRfpQualityPolish() {
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tablist"] [role="tab"]'));
-  tabs.forEach(function (tab, idx) {
-    tab.addEventListener('keydown', function (e) {
-      var next = null;
-      if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
-      else if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
-      else if (e.key === 'Home') next = tabs[0];
-      else if (e.key === 'End') next = tabs[tabs.length - 1];
-      if (next) { e.preventDefault(); next.click(); next.focus(); }
+  document.querySelectorAll('[role="tablist"]').forEach(function (list) {
+    var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
+    tabs.forEach(function (tab, idx) {
+      tab.addEventListener('keydown', function (e) {
+        var next = null;
+        if (e.key === 'ArrowRight') next = tabs[(idx + 1) % tabs.length];
+        else if (e.key === 'ArrowLeft') next = tabs[(idx - 1 + tabs.length) % tabs.length];
+        else if (e.key === 'Home') next = tabs[0];
+        else if (e.key === 'End') next = tabs[tabs.length - 1];
+        if (next) { e.preventDefault(); next.click(); next.focus(); }
+      });
     });
-  });
-
-  var emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  document.querySelectorAll('form').forEach(function (form) {
-    if (form.querySelector('[required]') && !form.hasAttribute('data-qb-bound')) {
-      form.setAttribute('novalidate', '');
-      form.setAttribute('data-qb-bound', '1');
-      var sum = document.createElement('div');
-      sum.className = 'form-error-summary';
-      sum.setAttribute('role', 'alert');
-      sum.setAttribute('tabindex', '-1');
-      sum.hidden = true;
-      form.insertBefore(sum, form.firstChild);
-      form.addEventListener('submit', function (e) {
-        var isEs = document.documentElement.lang === 'es';
-        var req = Array.prototype.slice.call(form.querySelectorAll('[required]'));
-        var errs = [];
-        form.querySelectorAll('.field-error-msg').forEach(function (el) { el.remove(); });
-        req.forEach(function (field) {
-          field.removeAttribute('aria-invalid');
-          var val = (field.value || '').trim();
-          var invalid = !val || (field.type === 'email' && !emailRe.test(val));
-          if (invalid) {
-            field.setAttribute('aria-invalid', 'true');
-            var errId = (field.id || 'f') + '-err';
-            var lbl = field.id ? form.querySelector('label[for="' + field.id + '"]') : null;
-            var name = lbl ? lbl.textContent.replace(/\*/g, '').trim() : (field.name || (isEs ? 'Este campo' : 'This field'));
-            var msg = isEs ? (name + ' es obligatorio.') : (name + ' is required.');
-            var sp = document.createElement('span');
-            sp.id = errId; sp.className = 'field-error-msg'; sp.textContent = msg;
-            field.setAttribute('aria-describedby', errId);
-            field.insertAdjacentElement('afterend', sp);
-            errs.push({ id: field.id, msg: msg });
-          }
-        });
-        if (errs.length) {
-          e.preventDefault(); e.stopImmediatePropagation();
-          var head = isEs ? ('Por favor complete ' + errs.length + ' campo(s) obligatorio(s):') : ('Please fix ' + errs.length + ' required field(s):');
-          sum.innerHTML = '<strong>' + head + '</strong><ul>' + errs.map(function (er) { return '<li><a href="#' + er.id + '">' + er.msg + '</a></li>'; }).join('') + '</ul>';
-          sum.hidden = false; sum.focus();
-        } else { sum.hidden = true; sum.innerHTML = ''; }
-      }, true);
-    }
   });
 
   document.addEventListener('keydown', function (e) {
